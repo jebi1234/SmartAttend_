@@ -1,0 +1,6 @@
+{
+  "name": "SmartAttend",
+  "description": "Smart Student Attendance Management System with Admin, Staff, and Student portals, QR attendance, eligibility analytics, leave and correction workflows, and report exports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

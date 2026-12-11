@@ -1,0 +1,335 @@
+{
+  "entities": {
+    "CollegeSettings": {
+      "title": "CollegeSettings",
+      "description": "Global college attendance policy and admin credentials configuration",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "collegeName": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "minAttendancePercent": { "type": "integer" },
+        "lockWindowHours": { "type": "integer" },
+        "adminUsername": { "type": "string" },
+        "adminPasswordHash": { "type": "string" },
+        "seeded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "collegeName", "academicYear", "minAttendancePercent", "lockWindowHours", "adminUsername", "adminPasswordHash", "seeded", "createdAt", "updatedAt"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Academic department record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "code": { "type": "string" },
+        "headName": { "type": "string" },
+        "coursesCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "code", "headName", "coursesCount", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Subject record with assigned staff and planned class count",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "subjectCode": { "type": "string" },
+        "name": { "type": "string" },
+        "departmentCode": { "type": "string" },
+        "semester": { "type": "integer" },
+        "credits": { "type": "integer" },
+        "subjectType": { "type": "string", "enum": ["THEORY", "LAB", "ELECTIVE"] },
+        "assignedStaffId": { "type": "string" },
+        "assignedStaffName": { "type": "string" },
+        "plannedClasses": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "subjectCode", "name", "departmentCode", "semester", "credits", "subjectType", "assignedStaffId", "assignedStaffName", "plannedClasses", "createdAt", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Faculty/staff account with hashed password",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "staffCode": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "mobile": { "type": "string" },
+        "departmentCode": { "type": "string" },
+        "designation": { "type": "string" },
+        "passwordHash": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "staffCode", "fullName", "email", "mobile", "departmentCode", "designation", "passwordHash", "active", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Registered student profile and portal credentials",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "mobile": { "type": "string" },
+        "gender": { "type": "string" },
+        "dateOfBirth": { "type": "string" },
+        "departmentCode": { "type": "string" },
+        "course": { "type": "string" },
+        "year": { "type": "integer" },
+        "semester": { "type": "integer" },
+        "section": { "type": "string" },
+        "academicYear": { "type": "string" },
+        "admissionDate": { "type": "string" },
+        "parentName": { "type": "string" },
+        "parentContact": { "type": "string" },
+        "address": { "type": "string" },
+        "passwordHash": { "type": "string" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "rollNumber", "fullName", "email", "mobile", "gender", "dateOfBirth", "departmentCode", "course", "year", "semester", "section", "academicYear", "admissionDate", "parentName", "parentContact", "address", "passwordHash", "active", "createdAt", "updatedAt"]
+    },
+    "AttendanceSession": {
+      "title": "AttendanceSession",
+      "description": "Class session header preventing duplicate attendance and supporting QR & lock",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "departmentCode": { "type": "string" },
+        "semester": { "type": "integer" },
+        "section": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "subjectCode": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "staffCode": { "type": "string" },
+        "staffName": { "type": "string" },
+        "sessionDate": { "type": "string" },
+        "periodNumber": { "type": "integer" },
+        "sessionKey": { "type": "string" },
+        "qrToken": { "type": "string" },
+        "qrActive": { "type": "boolean" },
+        "locked": { "type": "boolean" },
+        "cancelled": { "type": "boolean" },
+        "presentCount": { "type": "integer" },
+        "absentCount": { "type": "integer" },
+        "leaveCount": { "type": "integer" },
+        "totalStudents": { "type": "integer" },
+        "lastModifiedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "departmentCode", "semester", "section", "subjectId", "subjectCode", "subjectName", "staffCode", "staffName", "sessionDate", "periodNumber", "sessionKey", "qrToken", "qrActive", "locked", "cancelled", "presentCount", "absentCount", "leaveCount", "totalStudents", "lastModifiedBy", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Individual student attendance status per class session",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "sessionId": { "type": "string" },
+        "sessionKey": { "type": "string" },
+        "studentRoll": { "type": "string" },
+        "studentName": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "subjectCode": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "departmentCode": { "type": "string" },
+        "semester": { "type": "integer" },
+        "section": { "type": "string" },
+        "sessionDate": { "type": "string" },
+        "periodNumber": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT", "ON_LEAVE"] },
+        "markedVia": { "type": "string", "enum": ["MANUAL", "QR", "CORRECTION", "BULK"] },
+        "markedBy": { "type": "string" },
+        "remarks": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "sessionId", "sessionKey", "studentRoll", "studentName", "subjectId", "subjectCode", "subjectName", "departmentCode", "semester", "section", "sessionDate", "periodNumber", "status", "markedVia", "markedBy", "createdAt", "updatedAt"]
+    },
+    "TimetableSlot": {
+      "title": "TimetableSlot",
+      "description": "Weekly class timetable entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dayOfWeek": { "type": "string", "enum": ["MON", "TUE", "WED", "THU", "FRI", "SAT"] },
+        "periodNumber": { "type": "integer" },
+        "timeRange": { "type": "string" },
+        "departmentCode": { "type": "string" },
+        "semester": { "type": "integer" },
+        "section": { "type": "string" },
+        "subjectCode": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "staffCode": { "type": "string" },
+        "staffName": { "type": "string" },
+        "roomNumber": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "dayOfWeek", "periodNumber", "timeRange", "departmentCode", "semester", "section", "subjectCode", "subjectName", "staffCode", "staffName", "roomNumber", "createdAt", "updatedAt"]
+    },
+    "AcademicEvent": {
+      "title": "AcademicEvent",
+      "description": "Academic calendar holiday, exam, or cancelled class event",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "eventDate": { "type": "string" },
+        "title": { "type": "string" },
+        "eventType": { "type": "string", "enum": ["HOLIDAY", "EXAM", "EVENT", "CANCELLED_CLASS"] },
+        "departmentCode": { "type": "string" },
+        "holiday": { "type": "boolean" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "eventDate", "title", "eventType", "departmentCode", "holiday", "description", "createdAt", "updatedAt"]
+    },
+    "LeaveRequest": {
+      "title": "LeaveRequest",
+      "description": "Student leave application with admin/staff approval state",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentRoll": { "type": "string" },
+        "studentName": { "type": "string" },
+        "departmentCode": { "type": "string" },
+        "semester": { "type": "integer" },
+        "fromDate": { "type": "string" },
+        "toDate": { "type": "string" },
+        "reason": { "type": "string" },
+        "leaveType": { "type": "string", "enum": ["MEDICAL", "PERSONAL", "ACADEMIC"] },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "reviewedBy": { "type": "string" },
+        "reviewNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentRoll", "studentName", "departmentCode", "semester", "fromDate", "toDate", "reason", "leaveType", "status", "createdAt", "updatedAt"]
+    },
+    "CorrectionRequest": {
+      "title": "CorrectionRequest",
+      "description": "Student attendance correction request with approval workflow",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentRoll": { "type": "string" },
+        "studentName": { "type": "string" },
+        "recordId": { "type": "string" },
+        "subjectCode": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "sessionDate": { "type": "string" },
+        "currentStatus": { "type": "string", "enum": ["PRESENT", "ABSENT", "ON_LEAVE"] },
+        "requestedStatus": { "type": "string", "enum": ["PRESENT", "ABSENT", "ON_LEAVE"] },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "reviewedBy": { "type": "string" },
+        "reviewNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentRoll", "studentName", "recordId", "subjectCode", "subjectName", "sessionDate", "currentStatus", "requestedStatus", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Shortage, parent alert, leave, or correction notification",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetRole": { "type": "string", "enum": ["ADMIN", "STAFF", "STUDENT", "PARENT"] },
+        "targetCode": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string", "enum": ["SHORTAGE", "PARENT_ALERT", "LEAVE", "CORRECTION", "SYSTEM"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetRole", "targetCode", "title", "message", "category", "read", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable attendance and administrative audit log entry",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "actorRole": { "type": "string", "enum": ["ADMIN", "STAFF", "STUDENT"] },
+        "actorId": { "type": "string" },
+        "actorName": { "type": "string" },
+        "action": { "type": "string" },
+        "entityType": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "actorRole", "actorId", "actorName", "action", "entityType", "details", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CollegeSettings" },
+      "description": "College policy settings scoped to authenticated tenant"
+    },
+    "/users/{userId}/departments/{deptId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "Departments managed by admin"
+    },
+    "/users/{userId}/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Subjects assigned to staff"
+    },
+    "/users/{userId}/staff/{staffDocId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Staff accounts"
+    },
+    "/users/{userId}/students/{studentDocId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Student records"
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/AttendanceSession" },
+      "description": "Class attendance sessions"
+    },
+    "/users/{userId}/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Student attendance records"
+    },
+    "/users/{userId}/timetable/{slotId}": {
+      "schema": { "$ref": "#/entities/TimetableSlot" },
+      "description": "Class timetable slots"
+    },
+    "/users/{userId}/calendar/{eventId}": {
+      "schema": { "$ref": "#/entities/AcademicEvent" },
+      "description": "Academic calendar holidays and events"
+    },
+    "/users/{userId}/leave_requests/{leaveId}": {
+      "schema": { "$ref": "#/entities/LeaveRequest" },
+      "description": "Student leave requests"
+    },
+    "/users/{userId}/corrections/{corrId}": {
+      "schema": { "$ref": "#/entities/CorrectionRequest" },
+      "description": "Attendance correction requests"
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Role and parent notifications"
+    },
+    "/users/{userId}/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Audit logs"
+    }
+  }
+}

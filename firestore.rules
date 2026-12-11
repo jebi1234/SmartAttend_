@@ -1,0 +1,468 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Deny all access by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function hasValidTimestampsOnCreate(data) {
+      return data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function hasValidTimestampsOnUpdate(data) {
+      return data.createdAt == existing().createdAt &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    // 1. CollegeSettings
+    function isValidCollegeSettings(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.collegeName is string && data.collegeName.size() >= 2 && data.collegeName.size() <= 120 &&
+             data.academicYear is string && data.academicYear.size() >= 4 && data.academicYear.size() <= 20 &&
+             data.minAttendancePercent is int && data.minAttendancePercent >= 50 && data.minAttendancePercent <= 95 &&
+             data.lockWindowHours is int && data.lockWindowHours >= 1 && data.lockWindowHours <= 168 &&
+             data.adminUsername is string && data.adminUsername.size() >= 3 && data.adminUsername.size() <= 40 &&
+             data.adminPasswordHash is string && data.adminPasswordHash.size() >= 32 && data.adminPasswordHash.size() <= 128 &&
+             data.seeded is bool;
+    }
+
+    // 2. Department
+    function isValidDepartment(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 80 &&
+             data.code is string && data.code.size() >= 2 && data.code.size() <= 16 &&
+             data.headName is string && data.headName.size() >= 2 && data.headName.size() <= 60 &&
+             data.coursesCount is int && data.coursesCount >= 0 && data.coursesCount <= 100;
+    }
+
+    // 3. Subject
+    function isValidSubject(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.subjectCode is string && data.subjectCode.size() >= 2 && data.subjectCode.size() <= 20 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+             data.departmentCode is string && data.departmentCode.size() >= 2 && data.departmentCode.size() <= 16 &&
+             data.semester is int && data.semester >= 1 && data.semester <= 8 &&
+             data.credits is int && data.credits >= 1 && data.credits <= 10 &&
+             data.subjectType in ['THEORY', 'LAB', 'ELECTIVE'] &&
+             data.assignedStaffId is string && data.assignedStaffId.size() >= 1 && data.assignedStaffId.size() <= 40 &&
+             data.assignedStaffName is string && data.assignedStaffName.size() >= 2 && data.assignedStaffName.size() <= 80 &&
+             data.plannedClasses is int && data.plannedClasses >= 1 && data.plannedClasses <= 200;
+    }
+
+    // 4. StaffMember
+    function isValidStaffMember(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.staffCode is string && data.staffCode.size() >= 2 && data.staffCode.size() <= 30 &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+             data.mobile is string && data.mobile.size() >= 5 && data.mobile.size() <= 20 &&
+             data.departmentCode is string && data.departmentCode.size() >= 2 && data.departmentCode.size() <= 16 &&
+             data.designation is string && data.designation.size() >= 2 && data.designation.size() <= 60 &&
+             data.passwordHash is string && data.passwordHash.size() >= 32 && data.passwordHash.size() <= 128 &&
+             data.active is bool;
+    }
+
+    // 5. Student
+    function isValidStudent(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.rollNumber is string && data.rollNumber.size() >= 2 && data.rollNumber.size() <= 30 &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+             data.mobile is string && data.mobile.size() >= 5 && data.mobile.size() <= 20 &&
+             data.gender is string && data.gender.size() >= 1 && data.gender.size() <= 20 &&
+             data.dateOfBirth is string && data.dateOfBirth.size() >= 1 && data.dateOfBirth.size() <= 20 &&
+             data.departmentCode is string && data.departmentCode.size() >= 2 && data.departmentCode.size() <= 16 &&
+             data.course is string && data.course.size() >= 2 && data.course.size() <= 60 &&
+             data.year is int && data.year >= 1 && data.year <= 6 &&
+             data.semester is int && data.semester >= 1 && data.semester <= 8 &&
+             data.section is string && data.section.size() >= 1 && data.section.size() <= 10 &&
+             data.academicYear is string && data.academicYear.size() >= 4 && data.academicYear.size() <= 20 &&
+             data.admissionDate is string && data.admissionDate.size() >= 1 && data.admissionDate.size() <= 20 &&
+             data.parentName is string && data.parentName.size() >= 2 && data.parentName.size() <= 80 &&
+             data.parentContact is string && data.parentContact.size() >= 5 && data.parentContact.size() <= 20 &&
+             data.address is string && data.address.size() >= 1 && data.address.size() <= 200 &&
+             data.passwordHash is string && data.passwordHash.size() >= 32 && data.passwordHash.size() <= 128 &&
+             data.active is bool;
+    }
+
+    // 6. AttendanceSession
+    function isValidAttendanceSession(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.departmentCode is string && data.departmentCode.size() >= 2 && data.departmentCode.size() <= 16 &&
+             data.semester is int && data.semester >= 1 && data.semester <= 8 &&
+             data.section is string && data.section.size() >= 1 && data.section.size() <= 10 &&
+             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 128 &&
+             data.subjectCode is string && data.subjectCode.size() >= 2 && data.subjectCode.size() <= 20 &&
+             data.subjectName is string && data.subjectName.size() >= 2 && data.subjectName.size() <= 100 &&
+             data.staffCode is string && data.staffCode.size() >= 2 && data.staffCode.size() <= 30 &&
+             data.staffName is string && data.staffName.size() >= 2 && data.staffName.size() <= 80 &&
+             data.sessionDate is string && data.sessionDate.size() >= 8 && data.sessionDate.size() <= 16 &&
+             data.periodNumber is int && data.periodNumber >= 1 && data.periodNumber <= 10 &&
+             data.sessionKey is string && data.sessionKey.size() >= 6 && data.sessionKey.size() <= 120 &&
+             data.qrToken is string && data.qrToken.size() <= 32 &&
+             data.qrActive is bool &&
+             data.locked is bool &&
+             data.cancelled is bool &&
+             data.presentCount is int && data.presentCount >= 0 && data.presentCount <= 500 &&
+             data.absentCount is int && data.absentCount >= 0 && data.absentCount <= 500 &&
+             data.leaveCount is int && data.leaveCount >= 0 && data.leaveCount <= 500 &&
+             data.totalStudents is int && data.totalStudents >= 0 && data.totalStudents <= 500 &&
+             data.lastModifiedBy is string && data.lastModifiedBy.size() >= 2 && data.lastModifiedBy.size() <= 80;
+    }
+
+    // 7. AttendanceRecord
+    function isValidAttendanceRecord(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.sessionId is string && data.sessionId.size() >= 1 && data.sessionId.size() <= 128 &&
+             data.sessionKey is string && data.sessionKey.size() >= 6 && data.sessionKey.size() <= 120 &&
+             data.studentRoll is string && data.studentRoll.size() >= 2 && data.studentRoll.size() <= 30 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 80 &&
+             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 128 &&
+             data.subjectCode is string && data.subjectCode.size() >= 2 && data.subjectCode.size() <= 20 &&
+             data.subjectName is string && data.subjectName.size() >= 2 && data.subjectName.size() <= 100 &&
+             data.departmentCode is string && data.departmentCode.size() >= 2 && data.departmentCode.size() <= 16 &&
+             data.semester is int && data.semester >= 1 && data.semester <= 8 &&
+             data.section is string && data.section.size() >= 1 && data.section.size() <= 10 &&
+             data.sessionDate is string && data.sessionDate.size() >= 8 && data.sessionDate.size() <= 16 &&
+             data.periodNumber is int && data.periodNumber >= 1 && data.periodNumber <= 10 &&
+             data.status in ['PRESENT', 'ABSENT', 'ON_LEAVE'] &&
+             data.markedVia in ['MANUAL', 'QR', 'CORRECTION', 'BULK'] &&
+             data.markedBy is string && data.markedBy.size() >= 2 && data.markedBy.size() <= 80 &&
+             (!('remarks' in data) || (data.remarks is string && data.remarks.size() <= 200));
+    }
+
+    // 8. TimetableSlot
+    function isValidTimetableSlot(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.dayOfWeek in ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] &&
+             data.periodNumber is int && data.periodNumber >= 1 && data.periodNumber <= 8 &&
+             data.timeRange is string && data.timeRange.size() >= 5 && data.timeRange.size() <= 30 &&
+             data.departmentCode is string && data.departmentCode.size() >= 2 && data.departmentCode.size() <= 16 &&
+             data.semester is int && data.semester >= 1 && data.semester <= 8 &&
+             data.section is string && data.section.size() >= 1 && data.section.size() <= 10 &&
+             data.subjectCode is string && data.subjectCode.size() >= 2 && data.subjectCode.size() <= 20 &&
+             data.subjectName is string && data.subjectName.size() >= 2 && data.subjectName.size() <= 100 &&
+             data.staffCode is string && data.staffCode.size() >= 2 && data.staffCode.size() <= 30 &&
+             data.staffName is string && data.staffName.size() >= 2 && data.staffName.size() <= 80 &&
+             data.roomNumber is string && data.roomNumber.size() >= 1 && data.roomNumber.size() <= 30;
+    }
+
+    // 9. AcademicEvent
+    function isValidAcademicEvent(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.eventDate is string && data.eventDate.size() >= 8 && data.eventDate.size() <= 16 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+             data.eventType in ['HOLIDAY', 'EXAM', 'EVENT', 'CANCELLED_CLASS'] &&
+             data.departmentCode is string && data.departmentCode.size() >= 2 && data.departmentCode.size() <= 16 &&
+             data.holiday is bool &&
+             data.description is string && data.description.size() <= 200;
+    }
+
+    // 10. LeaveRequest
+    function isValidLeaveRequest(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.studentRoll is string && data.studentRoll.size() >= 2 && data.studentRoll.size() <= 30 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 80 &&
+             data.departmentCode is string && data.departmentCode.size() >= 2 && data.departmentCode.size() <= 16 &&
+             data.semester is int && data.semester >= 1 && data.semester <= 8 &&
+             data.fromDate is string && data.fromDate.size() >= 8 && data.fromDate.size() <= 16 &&
+             data.toDate is string && data.toDate.size() >= 8 && data.toDate.size() <= 16 &&
+             data.reason is string && data.reason.size() >= 3 && data.reason.size() <= 300 &&
+             data.leaveType in ['MEDICAL', 'PERSONAL', 'ACADEMIC'] &&
+             data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+             (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 80)) &&
+             (!('reviewNote' in data) || (data.reviewNote is string && data.reviewNote.size() <= 200));
+    }
+
+    // 11. CorrectionRequest
+    function isValidCorrectionRequest(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.studentRoll is string && data.studentRoll.size() >= 2 && data.studentRoll.size() <= 30 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 80 &&
+             data.recordId is string && data.recordId.size() >= 1 && data.recordId.size() <= 128 &&
+             data.subjectCode is string && data.subjectCode.size() >= 2 && data.subjectCode.size() <= 20 &&
+             data.subjectName is string && data.subjectName.size() >= 2 && data.subjectName.size() <= 100 &&
+             data.sessionDate is string && data.sessionDate.size() >= 8 && data.sessionDate.size() <= 16 &&
+             data.currentStatus in ['PRESENT', 'ABSENT', 'ON_LEAVE'] &&
+             data.requestedStatus in ['PRESENT', 'ABSENT', 'ON_LEAVE'] &&
+             data.reason is string && data.reason.size() >= 3 && data.reason.size() <= 300 &&
+             data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+             (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 80)) &&
+             (!('reviewNote' in data) || (data.reviewNote is string && data.reviewNote.size() <= 200));
+    }
+
+    // 12. AppNotification
+    function isValidAppNotification(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.targetRole in ['ADMIN', 'STAFF', 'STUDENT', 'PARENT'] &&
+             data.targetCode is string && data.targetCode.size() >= 1 && data.targetCode.size() <= 40 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+             data.message is string && data.message.size() >= 2 && data.message.size() <= 400 &&
+             data.category in ['SHORTAGE', 'PARENT_ALERT', 'LEAVE', 'CORRECTION', 'SYSTEM'] &&
+             data.read is bool;
+    }
+
+    // 13. AuditLog
+    function isValidAuditLog(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.actorRole in ['ADMIN', 'STAFF', 'STUDENT'] &&
+             data.actorId is string && data.actorId.size() >= 2 && data.actorId.size() <= 40 &&
+             data.actorName is string && data.actorName.size() >= 2 && data.actorName.size() <= 80 &&
+             data.action is string && data.action.size() >= 2 && data.action.size() <= 80 &&
+             data.entityType is string && data.entityType.size() >= 2 && data.entityType.size() <= 40 &&
+             data.details is string && data.details.size() >= 2 && data.details.size() <= 400;
+    }
+
+    // User-scoped Tenant Collections
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow write: if false;
+
+      match /settings/{settingId} {
+        allow get: if isOwner(userId) && isValidId(settingId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(settingId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll(['userId', 'collegeName', 'academicYear', 'minAttendancePercent', 'lockWindowHours', 'adminUsername', 'adminPasswordHash', 'seeded', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'collegeName', 'academicYear', 'minAttendancePercent', 'lockWindowHours', 'adminUsername', 'adminPasswordHash', 'seeded', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidCollegeSettings(incoming());
+        allow update: if isOwner(userId) && isValidId(settingId) &&
+                         isValidCollegeSettings(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['collegeName', 'academicYear', 'minAttendancePercent', 'lockWindowHours', 'adminPasswordHash', 'seeded', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(settingId);
+      }
+
+      match /departments/{deptId} {
+        allow get: if isOwner(userId) && isValidId(deptId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(deptId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll(['userId', 'name', 'code', 'headName', 'coursesCount', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'code', 'headName', 'coursesCount', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidDepartment(incoming());
+        allow update: if isOwner(userId) && isValidId(deptId) &&
+                         isValidDepartment(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'code', 'headName', 'coursesCount', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(deptId);
+      }
+
+      match /subjects/{subjectId} {
+        allow get: if isOwner(userId) && isValidId(subjectId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(subjectId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll(['userId', 'subjectCode', 'name', 'departmentCode', 'semester', 'credits', 'subjectType', 'assignedStaffId', 'assignedStaffName', 'plannedClasses', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'subjectCode', 'name', 'departmentCode', 'semester', 'credits', 'subjectType', 'assignedStaffId', 'assignedStaffName', 'plannedClasses', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidSubject(incoming());
+        allow update: if isOwner(userId) && isValidId(subjectId) &&
+                         isValidSubject(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['subjectCode', 'name', 'departmentCode', 'semester', 'credits', 'subjectType', 'assignedStaffId', 'assignedStaffName', 'plannedClasses', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(subjectId);
+      }
+
+      match /staff/{staffDocId} {
+        allow get: if isOwner(userId) && isValidId(staffDocId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(staffDocId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll(['userId', 'staffCode', 'fullName', 'email', 'mobile', 'departmentCode', 'designation', 'passwordHash', 'active', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'staffCode', 'fullName', 'email', 'mobile', 'departmentCode', 'designation', 'passwordHash', 'active', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidStaffMember(incoming());
+        allow update: if isOwner(userId) && isValidId(staffDocId) &&
+                         isValidStaffMember(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'email', 'mobile', 'departmentCode', 'designation', 'passwordHash', 'active', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(staffDocId);
+      }
+
+      match /students/{studentDocId} {
+        allow get: if isOwner(userId) && isValidId(studentDocId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(studentDocId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll(['userId', 'rollNumber', 'fullName', 'email', 'mobile', 'gender', 'dateOfBirth', 'departmentCode', 'course', 'year', 'semester', 'section', 'academicYear', 'admissionDate', 'parentName', 'parentContact', 'address', 'passwordHash', 'active', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'rollNumber', 'fullName', 'email', 'mobile', 'gender', 'dateOfBirth', 'departmentCode', 'course', 'year', 'semester', 'section', 'academicYear', 'admissionDate', 'parentName', 'parentContact', 'address', 'passwordHash', 'active', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidStudent(incoming());
+        allow update: if isOwner(userId) && isValidId(studentDocId) &&
+                         isValidStudent(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'email', 'mobile', 'gender', 'dateOfBirth', 'departmentCode', 'course', 'year', 'semester', 'section', 'academicYear', 'admissionDate', 'parentName', 'parentContact', 'address', 'passwordHash', 'active', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(studentDocId);
+      }
+
+      match /sessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(sessionId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll(['userId', 'departmentCode', 'semester', 'section', 'subjectId', 'subjectCode', 'subjectName', 'staffCode', 'staffName', 'sessionDate', 'periodNumber', 'sessionKey', 'qrToken', 'qrActive', 'locked', 'cancelled', 'presentCount', 'absentCount', 'leaveCount', 'totalStudents', 'lastModifiedBy', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'departmentCode', 'semester', 'section', 'subjectId', 'subjectCode', 'subjectName', 'staffCode', 'staffName', 'sessionDate', 'periodNumber', 'sessionKey', 'qrToken', 'qrActive', 'locked', 'cancelled', 'presentCount', 'absentCount', 'leaveCount', 'totalStudents', 'lastModifiedBy', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidAttendanceSession(incoming());
+        allow update: if isOwner(userId) && isValidId(sessionId) &&
+                         isValidAttendanceSession(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['qrToken', 'qrActive', 'locked', 'cancelled', 'presentCount', 'absentCount', 'leaveCount', 'totalStudents', 'lastModifiedBy', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(sessionId);
+      }
+
+      match /attendance/{recordId} {
+        allow get: if isOwner(userId) && isValidId(recordId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(recordId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll(['userId', 'sessionId', 'sessionKey', 'studentRoll', 'studentName', 'subjectId', 'subjectCode', 'subjectName', 'departmentCode', 'semester', 'section', 'sessionDate', 'periodNumber', 'status', 'markedVia', 'markedBy', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'sessionId', 'sessionKey', 'studentRoll', 'studentName', 'subjectId', 'subjectCode', 'subjectName', 'departmentCode', 'semester', 'section', 'sessionDate', 'periodNumber', 'status', 'markedVia', 'markedBy', 'remarks', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidAttendanceRecord(incoming());
+        allow update: if isOwner(userId) && isValidId(recordId) &&
+                         isValidAttendanceRecord(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'markedVia', 'markedBy', 'remarks', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(recordId);
+      }
+
+      match /timetable/{slotId} {
+        allow get: if isOwner(userId) && isValidId(slotId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(slotId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll(['userId', 'dayOfWeek', 'periodNumber', 'timeRange', 'departmentCode', 'semester', 'section', 'subjectCode', 'subjectName', 'staffCode', 'staffName', 'roomNumber', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'dayOfWeek', 'periodNumber', 'timeRange', 'departmentCode', 'semester', 'section', 'subjectCode', 'subjectName', 'staffCode', 'staffName', 'roomNumber', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidTimetableSlot(incoming());
+        allow update: if isOwner(userId) && isValidId(slotId) &&
+                         isValidTimetableSlot(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['dayOfWeek', 'periodNumber', 'timeRange', 'subjectCode', 'subjectName', 'staffCode', 'staffName', 'roomNumber', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(slotId);
+      }
+
+      match /calendar/{eventId} {
+        allow get: if isOwner(userId) && isValidId(eventId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(eventId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll(['userId', 'eventDate', 'title', 'eventType', 'departmentCode', 'holiday', 'description', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'eventDate', 'title', 'eventType', 'departmentCode', 'holiday', 'description', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidAcademicEvent(incoming());
+        allow update: if isOwner(userId) && isValidId(eventId) &&
+                         isValidAcademicEvent(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['eventDate', 'title', 'eventType', 'departmentCode', 'holiday', 'description', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(eventId);
+      }
+
+      match /leave_requests/{leaveId} {
+        allow get: if isOwner(userId) && isValidId(leaveId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(leaveId) &&
+                         incoming().userId == userId &&
+                         incoming().status == 'PENDING' &&
+                         incoming().keys().hasAll(['userId', 'studentRoll', 'studentName', 'departmentCode', 'semester', 'fromDate', 'toDate', 'reason', 'leaveType', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'studentRoll', 'studentName', 'departmentCode', 'semester', 'fromDate', 'toDate', 'reason', 'leaveType', 'status', 'reviewedBy', 'reviewNote', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidLeaveRequest(incoming());
+        allow update: if isOwner(userId) && isValidId(leaveId) &&
+                         isValidLeaveRequest(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewNote', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(leaveId);
+      }
+
+      match /corrections/{corrId} {
+        allow get: if isOwner(userId) && isValidId(corrId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(corrId) &&
+                         incoming().userId == userId &&
+                         incoming().status == 'PENDING' &&
+                         incoming().keys().hasAll(['userId', 'studentRoll', 'studentName', 'recordId', 'subjectCode', 'subjectName', 'sessionDate', 'currentStatus', 'requestedStatus', 'reason', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'studentRoll', 'studentName', 'recordId', 'subjectCode', 'subjectName', 'sessionDate', 'currentStatus', 'requestedStatus', 'reason', 'status', 'reviewedBy', 'reviewNote', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidCorrectionRequest(incoming());
+        allow update: if isOwner(userId) && isValidId(corrId) &&
+                         isValidCorrectionRequest(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewNote', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(corrId);
+      }
+
+      match /notifications/{notifId} {
+        allow get: if isOwner(userId) && isValidId(notifId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(notifId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll(['userId', 'targetRole', 'targetCode', 'title', 'message', 'category', 'read', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'targetRole', 'targetCode', 'title', 'message', 'category', 'read', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidAppNotification(incoming());
+        allow update: if isOwner(userId) && isValidId(notifId) &&
+                         isValidAppNotification(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         hasValidTimestampsOnUpdate(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(notifId);
+      }
+
+      match /audit_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(logId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll(['userId', 'actorRole', 'actorId', 'actorName', 'action', 'entityType', 'details', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'actorRole', 'actorId', 'actorName', 'action', 'entityType', 'details', 'createdAt', 'updatedAt']) &&
+                         hasValidTimestampsOnCreate(incoming()) &&
+                         isValidAuditLog(incoming());
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}
